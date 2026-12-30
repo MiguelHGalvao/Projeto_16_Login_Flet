@@ -1,53 +1,59 @@
+import sqlite3
+
 import flet as ft
-import csv
+
+from auth import autenticar, cadastrar
 
 
-def main(page:ft.Page): # função que define como o nosso app irá se comportar
-    page.title = "Cadastro Login" # titulo do nosso app
-    page.theme_mode = "dark" # tema que altera cor de fundo,botões e textos
-    page.vertical_alignment = "center" # centraliza na vertical
-    page.horizontal_alignment = "center" # centraliza na horizontal
-    page.window.center() # faz com que o flet inicialize no centro do monitor
-    page.window.width = 600 # tamanho na horizontal
-    page.window.height = 800 # tamanho na vertical
-    
-    def clique(e): # função para agir depois do clique em cadastro !!
-        valor_login = texto_login.value # pegando valores digitados e guardando em variaveis 
-        valor_senha = texto_senha.value # pegando valores digitados e guardando em variaveis 
-        
-        with open(r"Relatorios\dados.csv","a", newline="") as arquivo: # salvando no csv 
-            escritor = csv.writer(arquivo)
-            escritor.writerow([valor_login,valor_senha])
+def main(page: ft.Page):
+    page.title = "Cadastro Login"
+    page.theme_mode = "dark"
+    page.vertical_alignment = "center"
+    page.horizontal_alignment = "center"
+    page.window.center()
+    page.window.width = 600
+    page.window.height = 800
 
-        page.open(ft.SnackBar(ft.Text(f"Conta cadastrada ! Bem vindo(a) {valor_login}",color="white"),bgcolor="green",duration=1.7)) 
-        # aqui irá aparecer uma msg para o usuario informando o cadastro e dando boas vindas
-        page.update()
+    def mensagem(texto, sucesso=False):
+        page.open(ft.SnackBar(ft.Text(texto, color="white"),
+                              bgcolor="green" if sucesso else "red", duration=2000))
 
-###### ATÉ AQUI BELEZA
-    titulo = ft.Text("Login",color="white",size=40) # titulo da pagina
-    texto_login = ft.TextField(label="Login",# entrada de texto (login)
-                               focused_border_color="GREEN",
-                               width=300,
-                               autofocus=True) 
-    texto_senha = ft.TextField(label="Senha",# entrada de texto (senha)
-                               focused_border_color="GREEN",
-                               password=True, # declarando o tipo do TextField
-                               can_reveal_password=True, # revela a senha
-                               width=300)
-    
-    botao_cadastro = ft.ElevatedButton("Cadastro",
-                              on_click=clique,
-                              width=100,
-                              bgcolor="BLUE",
-                              color="white") 
-    botao_entrar = ft.ElevatedButton("Entrar",
-                              on_click=...,
-                              width=100,
-                              bgcolor="GREEN",
-                              color="white") 
-    
-    page.add(titulo,texto_login,texto_senha, # page.add é responsavel por mostrar na tela do usuario os itens
-             ft.Row([botao_cadastro,botao_entrar],alignment="center")) # 
-    #ft.Row é uma configuração aparte (linha), onde usamos para compor 1 ou mais itens na mesma linha.
-    
-ft.app(target=main) # deixa o flet em loop, para que não abra e feche.
+    def clique(e):
+        try:
+            criado = cadastrar(texto_login.value, texto_senha.value)
+        except ValueError as erro:
+            mensagem(str(erro))
+        except (OSError, RuntimeError, sqlite3.Error):
+            mensagem("Não foi possível cadastrar. Tente novamente.")
+        else:
+            mensagem("Conta cadastrada!" if criado else "Não foi possível cadastrar esse login.", criado)
+        finally:
+            texto_senha.value = ""
+            page.update()
+
+    def entrar(e):
+        try:
+            valido = autenticar(texto_login.value, texto_senha.value)
+            mensagem("Login validado!" if valido else "Login ou senha inválidos.", valido)
+        except (OSError, RuntimeError, sqlite3.Error):
+            mensagem("Não foi possível autenticar. Tente novamente.")
+        finally:
+            texto_senha.value = ""
+            page.update()
+
+    titulo = ft.Text("Login", color="white", size=40)
+    texto_login = ft.TextField(label="Login", focused_border_color="GREEN",
+                               width=300, autofocus=True, max_length=64)
+    texto_senha = ft.TextField(label="Senha", focused_border_color="GREEN",
+                               password=True, can_reveal_password=True, width=300,
+                               max_length=128)
+    botao_cadastro = ft.ElevatedButton("Cadastro", on_click=clique, width=100,
+                                     bgcolor="BLUE", color="white")
+    botao_entrar = ft.ElevatedButton("Entrar", on_click=entrar, width=100,
+                                   bgcolor="GREEN", color="white")
+    page.add(titulo, texto_login, texto_senha,
+             ft.Row([botao_cadastro, botao_entrar], alignment="center"))
+
+
+if __name__ == "__main__":
+    ft.app(target=main)
