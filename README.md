@@ -1,73 +1,37 @@
+# Projeto: cadastro e login com Flet + SQLite
 
-# 🧑‍💻 Projeto: Criação de Usuário com INTERFACE + SQLite3
+Exercício educacional da Fábrica de Programadores, proposta original do professor [Mateus de Sousa](https://github.com/msousa07). Implementação e evolução no fork de Miguel Galvão. A versão inicial registrava login e senha em CSV; esta revisão mantém a interface de cadastro e acrescenta a verificação local de senha, reaproveitando a proposta de SQLite.
 
-## 🎯 Objetivo
-Criar um pequeno sistema em **Flet** que permita **cadastrar usuários** (nome, email e senha) e salvar os dados em um **banco SQLite3**.
+## Executar localmente
 
----
+Em um ambiente virtual, instale a versão de Flet usada no exercício:
 
-## 🧩 Instruções
-
-1. Crie um novo arquivo Python, por exemplo `app.py`.
-2. Instale o **Flet** se ainda não tiver:
-   ```bash
-   pip install flet
-   ```
-3. O código deve:
-   - Ter campos de entrada para **nome**, **email** e **senha**.  
-   - Ter um botão **Cadastrar**.  
-   - Criar o banco `usuarios.db` (caso não exista).  
-   - Inserir os dados na tabela `usuarios`.  
-   - Exibir uma mensagem de sucesso com `snackbar`.
-
----
-
-## 💡 Dica
-Use o módulo **sqlite3** para conectar e criar a tabela se não existir.
-
-```python
-import sqlite3
-```
-
----
-
-## 🧠 Desafio
-Antes de ver a resposta, tente:
-1. Criar a função `criar_tabela()` que cria a tabela `usuarios`.
-2. Criar a função `cadastrar_usuario()` que insere os dados.
-3. Exibir a mensagem de sucesso com `page.snackbar`.
-
----
-
-## 🧾 Explicação Rápida
-
-- **sqlite3.connect("usuarios.db")** → cria o banco (ou abre se existir).  
-- **CREATE TABLE IF NOT EXISTS** → evita erro se a tabela já existir.  
-- **snack_bar** → mostra mensagens amigáveis ao usuário.  
-
----
-
-## 🧪 Teste
-Execute o app:
 ```bash
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Cadastre um usuário e depois verifique o banco:
+Cadastre um login fictício (3–64 caracteres) e senha de teste (12–128 caracteres), depois use Entrar para verificar a autenticação.
+
+## Segurança e limites
+
+- SQLite armazena apenas login, salt aleatório e hash de senha derivado por scrypt.
+- Consultas parametrizadas; logins únicos, sem distinção de maiúsculas/minúsculas ASCII.
+- Banco gerado localmente em `Relatorios/usuarios.db`, excluído do Git juntamente com o CSV antigo.
+- Nenhum registro anterior é importado. Os valores da aula eram fictícios; a versão original permanece no histórico.
+- A senha é limpa do campo após a operação. Não há sessão, controle de tentativas, recuperação de senha, autenticação multifator ou autorização para páginas protegidas.
+- Protótipo local de aprendizagem: não usar em produção, em rede pública ou para dados reais.
+
+Referência: [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+
+## Testes
+
 ```bash
-sqlite3 usuarios.db
-SELECT * FROM usuarios;
+python -m unittest discover -s tests -v
 ```
 
----
+Os testes usam um banco temporário e verificam cadastro, autenticação, senha inválida, duplicidade, salting e entrada semelhante a SQL. A interface Flet requer validação manual local.
 
-## 🥇 Resultado Esperado
-Ao cadastrar:
-- O app mostra “Usuário cadastrado com sucesso! ✅”.
-- O banco `usuarios.db` contém os dados inseridos.
+## Histórico
 
-```
-id | nome   | email              | senha
-------------------------------------------
-1  | Ricardo | ricardo@email.com | 1234
-```
+Esta revisão preserva o projeto original e o histórico do fork; não altera o repositório do professor.
